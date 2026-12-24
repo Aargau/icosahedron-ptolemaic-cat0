@@ -50,6 +50,26 @@ CERT_DIR = Path(__file__).resolve().parent / "certificates"
 SHA_FILE = Path(__file__).resolve().parent / "SHA256SUMS"
 
 
+def exact_int(x: object) -> int:
+    """Strictly require a genuine Python int (rejecting bool, str, and non-integers)."""
+    assert type(x) is int, f"Expected exact int in JSON certificate, got {type(x).__name__}: {x!r}"
+    return x
+
+
+def load_json_zero_float(fp: Path) -> dict:
+    """Parse JSON while strictly rejecting any floating-point literal or NaN/Infinity constant."""
+    def forbid_float(tok: str) -> None:
+        raise AssertionError(f"Floating-point token {tok!r} forbidden in certificate {fp.name}")
+
+    data = json.loads(
+        fp.read_text(encoding="utf-8"),
+        parse_float=forbid_float,
+        parse_constant=forbid_float,
+    )
+    assert isinstance(data, dict)
+    return data
+
+
 def fmt_dec8(q: Fraction) -> str:
     """Format a nonnegative Fraction to 8 decimal places using pure integer arithmetic."""
     neg = q < 0
@@ -160,6 +180,10 @@ def build_icosahedron_exact():
             maxcut_dvecs.append([Fraction(bits[i] ^ bits[j]) for (i, j) in pairs])
     assert max_cut == 20 and cuts_20 == 36
 
+    # Direct exhaustive check that independence number alpha(Ico) == 3 (every 4-set contains >= 1 edge)
+    for s4 in itertools.combinations(range(12), 4):
+        assert any(adj[u][v] for u, v in itertools.combinations(s4, 2)), f"Independent 4-set {s4} impossible!"
+
     # Exhaustive enumeration of all 20 equilateral 4|4|4 partitions with <= 1 internal edge per block
     # (note: any 4|4|4 partition has >= 3 internal edges because max edges between three 4-sets
     #  cannot exceed 27 out of 30; verify NO 4|4|4 partition has < 3 internal edges!)
@@ -210,6 +234,13 @@ def build_icosahedron_exact():
 
     stab_s3 = [g for g in auts if frozenset({frozenset(g[i] for i in S) for S in (S0, S1, S2)}) == part_star]
     assert len(stab_s3) == 6
+    # Verify stab_s3 induces all 3! = 6 permutations of the three blocks (S0, S1, S2), so Stab(d_1) ~= S_3
+    blks_star = (frozenset(S0), frozenset(S1), frozenset(S2))
+    induced_perms = {
+        tuple(blks_star.index(frozenset(g[i] for i in B)) for B in blks_star)
+        for g in stab_s3
+    }
+    assert len(induced_perms) == 6
     orbit_pts = {frozenset({frozenset(g[i] for i in S) for S in (S0, S1, S2)}) for g in auts}
     assert len(orbit_pts) == 20
 
@@ -455,6 +486,16 @@ def verify_step2_local_ball_and_stability(
     c_stab_exact = Fraction(97, 4) * y_over_delta + Fraction(856, 11) * s_tilde_over_delta
     stab_cap = Fraction(1700) if tamper_stab_const else Fraction(1750)
     assert c_stab_exact < stab_cap, f"Stability constant {c_stab_exact} exceeded {stab_cap}!"
+
+    # Also verify BOTH nearest-maximizer uniqueness bounds at delta <= delta_0 = 1/1000:
+    # (i) Tightened delta <= 1/1000 bound using Y <= y_over_delta * (1/1000) directly in 97 * Y^2:
+    delta_0 = Fraction(1, 1000)
+    c_stab_1000 = Fraction(97) * (y_over_delta ** 2) * delta_0 + Fraction(856, 11) * s_tilde_over_delta
+    assert c_stab_1000 < Fraction(653), f"Expected tightened delta<=1/1000 constant < 653, got {c_stab_1000}"
+    assert Fraction(4) * Fraction(653) * delta_0 < Fraction(27, 4)
+    # (ii) Direct Cauchy-Schwarz lower bound on ||d - d_{m'}||_2^2 across >= 6 cross-pairs (min cross-defect 9/2):
+    assert Fraction(1, 6) * (Fraction(9, 2) - Fraction(1, 4)) ** 2 == Fraction(289, 96)
+    assert Fraction(289, 96) > Fraction(1750) * delta_0 == Fraction(7, 4)
     return gap_case1
 
 
@@ -471,7 +512,14 @@ def verify_sha256sums(tamper_sha: bool = False) -> None:
         parts = line.split()
         assert len(parts) == 2
         entries.append((parts[0], parts[1]))
-    assert len(entries) >= 2
+    expected_inventory = {"verify_icosahedron_exact.py"} | {
+        p.relative_to(SHA_FILE.parent).as_posix() for p in sorted(CERT_DIR.glob("*.json"))
+    }
+    listed_paths = [rel_path for _, rel_path in entries]
+    assert len(listed_paths) == len(set(listed_paths)), "Duplicate entries in SHA256SUMS!"
+    assert set(listed_paths) == expected_inventory, (
+        f"SHA256SUMS inventory mismatch: {set(listed_paths) ^ expected_inventory}"
+    )
     for expected_sha, rel_path in entries:
         fp = SHA_FILE.parent / rel_path
         assert fp.exists(), f"Missing file listed in SHA256SUMS: {fp}"
@@ -510,22 +558,22 @@ def verify_step3_and_step4_certificates(
         if op == "one":
             return [(0, 1)], 1
         if op == "d":
-            k = int(tag[1])
+            k = exact_int(tag[1])
             assert 1 <= k <= n_d
             return [(k, 1)], 1
         if op == "box":
-            k = int(tag[1])
+            k = exact_int(tag[1])
             assert 1 <= k <= n_d
             return [(0, 1), (k, -1)], 1
         if op == "tri":
-            _, u, v, w = (tag[0], int(tag[1]), int(tag[2]), int(tag[3]))
+            _, u, v, w = (tag[0], exact_int(tag[1]), exact_int(tag[2]), exact_int(tag[3]))
             assert len({u, v, w}) == 3 and min(u, v, w) >= 0 and max(u, v, w) < 12
             p_uw = 1 + p_idx[(min(u, w), max(u, w))]
             p_vw = 1 + p_idx[(min(v, w), max(v, w))]
             p_uv = 1 + p_idx[(min(u, v), max(u, v))]
             return [(p_uw, 1), (p_vw, 1), (p_uv, -1)], 1
         if op == "vor":
-            m = int(tag[1])
+            m = exact_int(tag[1])
             assert 1 <= m < 20
             acc: dict[int, int] = {}
             for idx_z in Y_zero_indices[m]:
@@ -534,24 +582,24 @@ def verify_step3_and_step4_certificates(
                 acc[idx_z] = acc.get(idx_z, 0) - 1
             return [(k, v) for k, v in sorted(acc.items()) if v != 0], 6
         if op == "ylo":
-            p_l, q_l = int(tag[1]), int(tag[2])
+            p_l, q_l = exact_int(tag[1]), exact_int(tag[2])
             assert q_l > 0 and Fraction(p_l, q_l) == lo_f
             return [(0, -p_l)] + [(idx_z, q_l) for idx_z in Y_zero_indices[0]], 6 * q_l
         if op == "yhi":
-            p_h, q_h = int(tag[1]), int(tag[2])
+            p_h, q_h = exact_int(tag[1]), exact_int(tag[2])
             assert q_h > 0 and Fraction(p_h, q_h) == hi_f
             return [(0, p_h)] + [(idx_z, -q_h) for idx_z in Y_zero_indices[0]], 6 * q_h
         if op == "ym_lo":
-            m, p_l, q_l = int(tag[1]), int(tag[2]), int(tag[3])
+            m, p_l, q_l = exact_int(tag[1]), exact_int(tag[2]), exact_int(tag[3])
             assert 0 <= m < 20 and q_l > 0 and Fraction(p_l, q_l) == lo_f
             return [(0, -p_l)] + [(idx_z, q_l) for idx_z in Y_zero_indices[m]], 6 * q_l
         if op == "ym_hi":
             # Proven in Step 1C: 27/2 - Y_m(d) == (9/8) sum_{X in {A_m, B_m, C_m}} sum_{T in binom(X, 3)} Q_T(d) >= 0!
-            m = int(tag[1])
+            m = exact_int(tag[1])
             assert 0 <= m < 20
             return [(0, 27)] + [(idx_z, -2) for idx_z in Y_zero_indices[m]], 2
         if op == "cop":
-            aw = [int(x) for x in tag[1]]
+            aw = [exact_int(x) for x in tag[1]]
             assert len(aw) == 12 and min(aw) >= 0 and sum(aw) > 0
             W = sum(aw)
             terms = [(0, W * W)]
@@ -569,7 +617,7 @@ def verify_step3_and_step4_certificates(
             yield a_t, b_t, 1, qa * qb
             return
         if op == "pt":
-            a, b, c, d_i = int(qtag[1]), int(qtag[2]), int(qtag[3]), int(qtag[4])
+            a, b, c, d_i = exact_int(qtag[1]), exact_int(qtag[2]), exact_int(qtag[3]), exact_int(qtag[4])
             assert len({a, b, c, d_i}) == 4 and min(a, b, c, d_i) >= 0 and max(a, b, c, d_i) < 12
             pab = 1 + p_idx[(min(a, b), max(a, b))]
             pcd = 1 + p_idx[(min(c, d_i), max(c, d_i))]
@@ -582,7 +630,7 @@ def verify_step3_and_step4_certificates(
             yield [(pab, 1)], [(pcd, 1)], -1, 1
             return
         if op == "soc":
-            u, v, x, y = int(qtag[1]), int(qtag[2]), int(qtag[3]), int(qtag[4])
+            u, v, x, y = exact_int(qtag[1]), exact_int(qtag[2]), exact_int(qtag[3]), exact_int(qtag[4])
             assert len({u, v, x, y}) >= 3 and min(u, v, x, y) >= 0 and max(u, v, x, y) < 12
             luv = [(0, 1)] if u == v else [(0, 1), (1 + p_idx[(min(u, v), max(u, v))], -1)]
             lxy = [(0, 1)] if x == y else [(0, 1), (1 + p_idx[(min(x, y), max(x, y))], -1)]
@@ -597,8 +645,8 @@ def verify_step3_and_step4_certificates(
             yield r_t, r_t, -1, 4
             return
         if op == "split_cop":
-            w1 = [int(x) for x in qtag[1]]
-            w2 = [int(x) for x in qtag[2]]
+            w1 = [exact_int(x) for x in qtag[1]]
+            w2 = [exact_int(x) for x in qtag[2]]
             w12 = [a + b for a, b in zip(w1, w2)]
             W4 = sum(w12) ** 4
             X1, _ = eval_lin_strip(["cop", w1], lo_f, hi_f)
@@ -627,18 +675,18 @@ def verify_step3_and_step4_certificates(
     ub_target = Fraction(20) if tamper_ub_ceil else Fraction(20249, 1000)
 
     for sf in strip_files:
-        cert = json.loads(sf.read_text(encoding="utf-8"))
+        cert = load_json_zero_float(sf)
         (p_lo, q_lo), (p_hi, q_hi) = cert["strip_interval"]
-        lo_f, hi_f = Fraction(int(p_lo), int(q_lo)), Fraction(int(p_hi), int(q_hi))
+        lo_f, hi_f = Fraction(exact_int(p_lo), exact_int(q_lo)), Fraction(exact_int(p_hi), exact_int(q_hi))
         assert lo_f == expected_lo, f"Strip coverage gap at {sf.name}: expected lo={expected_lo}, got {lo_f}"
         assert hi_f > lo_f
-        sw, sz = int(cert["den"][0]), int(cert["den"][1])
+        sw, sz = exact_int(cert["den"][0]), exact_int(cert["den"][1])
         assert sw > 0 and sz > 0
 
         M_sq = [[0] * n_m for _ in range(n_m)]
         for qv in cert["squares"]:
             assert len(qv) == n_m
-            nz_q = [(i, int(v)) for i, v in enumerate(qv) if v != 0]
+            nz_q = [(i, exact_int(v)) for i, v in enumerate(qv) if exact_int(v) != 0]
             for i1, v1 in nz_q:
                 for i2, v2 in nz_q:
                     if i1 <= i2:
@@ -711,8 +759,8 @@ def verify_step3_and_step4_certificates(
     # ==========================================================================
     comp_fp = CERT_DIR / "complement_ih_deg3.json"
     assert comp_fp.exists(), f"Missing complement certificate: {comp_fp}"
-    comp_cert = json.loads(comp_fp.read_text(encoding="utf-8"))
-    omega_tau = Fraction(int(comp_cert["omega_tau"][0]), int(comp_cert["omega_tau"][1]))
+    comp_cert = load_json_zero_float(comp_fp)
+    omega_tau = Fraction(exact_int(comp_cert["omega_tau"][0]), exact_int(comp_cert["omega_tau"][1]))
     assert tau_max_strips == omega_tau, f"Handoff gap between strips ({tau_max_strips}) and complement ({omega_tau})!"
 
     # Build all 556 symmetric degree-<=3 I_h-orbits on z(d) in R^{67}
@@ -746,7 +794,7 @@ def verify_step3_and_step4_certificates(
     def eval_lin_omega(tag: list) -> tuple[list[tuple[int, int]], int]:
         op = tag[0]
         if op == "ym_lo":
-            m, p_l, q_l = int(tag[1]), int(tag[2]), int(tag[3])
+            m, p_l, q_l = exact_int(tag[1]), exact_int(tag[2]), exact_int(tag[3])
             assert 0 <= m < 20 and q_l > 0 and Fraction(p_l, q_l) == omega_tau
             return [(0, -p_l)] + [(idx_z, q_l) for idx_z in Y_zero_indices[m]], q_l
         assert op in ("one", "d", "box", "tri", "ym_hi", "cop"), f"Forbidden linear tag on Omega: {op}"
@@ -764,12 +812,12 @@ def verify_step3_and_step4_certificates(
     def eval_deg3_orb(tag3: list) -> tuple[dict[int, int], int]:
         op = tag3[0]
         if op == "box3_lo":
-            a, b, c = int(tag3[1]), int(tag3[2]), int(tag3[3])
+            a, b, c = exact_int(tag3[1]), exact_int(tag3[2]), exact_int(tag3[3])
             assert 0 <= a <= b <= c < n_m
             return {triple_ih[a][b][c]: 1}, 1
         if op == "box3_hi":
             # 1 - z_a z_b z_c = (1 - z_a) + z_a (1 - z_b) + z_a z_b (1 - z_c) >= 0 on [0, 1]^{66}
-            a, b, c = int(tag3[1]), int(tag3[2]), int(tag3[3])
+            a, b, c = exact_int(tag3[1]), exact_int(tag3[2]), exact_int(tag3[3])
             assert 0 <= a <= b <= c < n_m
             oid = triple_ih[a][b][c]
             assert oid != 0
@@ -794,7 +842,7 @@ def verify_step3_and_step4_certificates(
             return {k: v for k, v in acc.items() if v != 0}, ql_den * q_lcm
         if op == "loc_sq":
             l_t, ql_den = eval_lin_omega(tag3[1])
-            qv = [int(x) for x in tag3[2]]
+            qv = [exact_int(x) for x in tag3[2]]
             assert len(qv) == n_m
             nz = [(i, v) for i, v in enumerate(qv) if v != 0]
             acc_s: dict[int, int] = {}
@@ -809,7 +857,7 @@ def verify_step3_and_step4_certificates(
             return {k: v for k, v in acc_s.items() if v != 0}, ql_den
         raise AssertionError(f"Forbidden degree-3 tag in complement certificate: {tag3}")
 
-    sw3, sz3 = int(comp_cert["den"][0]), int(comp_cert["den"][1])
+    sw3, sz3 = exact_int(comp_cert["den"][0]), exact_int(comp_cert["den"][1])
     assert sw3 > 0 and sz3 > 0
     R_orb = [Fraction(0)] * n_orb3
     for e in edges:

@@ -20,16 +20,16 @@ Let $\mathrm{Ico} = (V, E)$ be the regular icosahedron ($12$ vertices, $30$ edge
 
    $$20 = \mathrm{MaxCut}(\mathrm{Ico}) < \kappa(\mathrm{Ico}) = \kappa_P(\mathrm{Ico}) = \frac{81}{4} < 21 = \kappa_m(\mathrm{Ico}).$$
 
-2. **Quantitative $\ell_2$ Stability (Theorem 1.2):** Set $\delta_0 := 1/1000$. Whenever $\delta := 81/4 - F(d) \le \delta_0 = 1/1000$, there is a unique $m \in \{1, \dots, 20\}$ (simultaneously the unique nearest $4 \mid 4 \mid 4$ maximizer in $\ell_2$) satisfying
+2. **Quantitative $\ell_2$ Stability (Theorem 1.2):** Set $\delta_0 := 1/1000$. For every Ptolemaic pseudometric $d$ on $V$ with $\mathcal{C}(d) \le 1$, whenever $\delta := 81/4 - F(d) \le \delta_0 = 1/1000$, there is a unique $m \in \{1, \dots, 20\}$ (simultaneously the unique nearest $4 \mid 4 \mid 4$ maximizer in $\ell_2$) satisfying
 
-   $$\|d - d_m\|_2^2 \le 1750\,\delta.$$
+   $$\|d - d_m\|_2^2 \le 1750\,\delta \qquad (\text{and } \|d - d_m\|_2^2 \le 653\,\delta \text{ for } \delta \le 1/1000).$$
 
-3. **Conditional Graph-Tensor Asymptotic Rank Bounds (Corollary 1.3):** Unconditionally, for every field $\mathbb{F}$ and integer $n \ge 2$, $\max(n^{20}, n^{9 \omega_{\mathbb{F}}}) \le \widetilde{\mathrm{R}}_{\mathbb{F}}(\mathsf{GT}_n(\mathrm{Ico}))$ via $6 \mid 6$ cut flattening and rank-$1$ contraction of the three internal block edges to $\langle n^9, n^9, n^9 \rangle \cong \langle n, n, n \rangle^{\otimes 9}$. Conditionally on recent graph-tensor spectral-duality preprints, $\widetilde{\mathrm{R}}_{\mathbb{F}}(\mathsf{GT}_n(\mathrm{Ico})) \le n^{81/4}$.
+3. **Conditional Graph-Tensor Asymptotic Rank Bounds (Corollary 1.3):** Unconditionally, for every field $\mathbb{F}$ and integer $n \ge 2$, $\max(n^{20}, n^{9 \omega_{\mathbb{F}}}) \le \widetilde{\mathrm{R}}_{\mathbb{F}}(\mathsf{GT}_n(\mathrm{Ico}))$ via $6 \mid 6$ cut flattening and rank-$1$ covector contraction $e_1^* \otimes e_1^*$ of the three internal block wires to $\langle n^9, n^9, n^9 \rangle \cong \langle n, n, n \rangle^{\otimes 9}$. Conditionally on recent graph-tensor spectral-duality preprints, $\widetilde{\mathrm{R}}_{\mathbb{F}}(\mathsf{GT}_n(\mathrm{Ico})) \le n^{81/4}$.
 
 | Subdomain | Proof and certificate method | Certified conclusion |
 | :--- | :--- | :--- |
-| $\mathcal{V}_1 \cap \{Y_1(d) \in [0, 1/4]\}$ | Analytic $\mathrm{MET}_4 = \mathrm{CUT}_4$ identity + centered $4$-point Ptolemy | $F(d) \le 81/4 - \frac{1781}{104976} Y_1$ (or $\le \frac{13115}{648}$); equality iff $d = d_1$; $\|d - d_1\|_2^2 \le 1750\,\delta$ |
-| $\mathcal{V}_1 \cap \{Y_1(d) \in [1/4, 7/10]\}$ | $S_3$ degree-$2$ SOS + $220$ $3$-pt COP (`strip_deg2_01_0p25_0p70.json`) | $F(d) \le U_1 < 20.237702 < 20.249$ |
+| $\mathcal{V}_1 \cap \{Y_1(d) \in [0, 1/4]\}$ | Analytic $\mathrm{MET}_4 = \mathrm{CUT}_4$ identity + centered $4$-point Ptolemy | $F(d) \le 81/4 - \frac{1781}{104976} Y_1$ (or $\le \frac{13115}{648}$); equality iff $d = d_1$; $\|d - d_1\|_2^2 \le 1750\,\delta$ ($\delta < 7/648$) |
+| $\mathcal{V}_1 \cap \{Y_1(d) \in [1/4, 7/10]\}$ | $S_3$ degree-$2$ SOS + $3$--$12$-pt COP (`strip_deg2_01_0p25_0p70.json`) | $F(d) \le U_1 < 20.237702 < 20.249$ |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [7/10, 7/5]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_02_0p70_1p40.json`) | $F(d) \le U_2 < 20.183064 < 20.249$ |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [7/5, 11/5]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_03_1p40_2p20.json`) | $F(d) \le U_3 < 20.164257 < 20.249$ |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [11/5, 14/5]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_04_2p20_2p80.json`) | $F(d) \le U_4 < 20.205167 < 20.249$ |

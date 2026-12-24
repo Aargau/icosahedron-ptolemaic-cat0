@@ -1,0 +1,505 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\raggedbottom
+
+\def\UrlBreaks{\do\/\do-\do\_\do\.}
+
+\makeatletter
+\def\paragraph{\@startsection{paragraph}{4}\z@{.5\linespacing\@plus.2\linespacing}{-.5em}{\normalfont\bfseries}}
+\makeatother
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Sharp Ptolemaic and CAT(0) Metric Bounds on the Regular Icosahedron and Classification of All 20 Equilateral Triangle Maximizers},
+  pdfauthor={Justin Bronder}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\COP}{\mathcal{COP}}
+\newcommand{\GT}{\mathsf{GT}}
+\newcommand{\Rtilde}{\widetilde{\mathrm{R}}}
+\newcommand{\CAT}{\mathrm{CAT}(0)}
+\newcommand{\MaxCut}{\mathrm{MaxCut}}
+\newcommand{\Aut}{\mathrm{Aut}}
+
+\title[Sharp Ptolemaic and CAT(0) Bounds on the Icosahedron]{Sharp Ptolemaic and \texorpdfstring{$\CAT$}{CAT(0)} Metric Bounds on the Regular Icosahedron and Classification of All 20 Equilateral Triangle Maximizers}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA (ORCID: 0009-0006-0452-8314)}
+\email{bronder@corabo.com}
+\date{December 23, 2026}
+\subjclass[2020]{Primary 51K05, 05C12; Secondary 68Q17, 90C22}
+\keywords{Regular icosahedron, Ptolemaic inequality, CAT(0) spaces, copositive programming, graph tensor asymptotic rank, exact rational certificates}
+
+\begin{document}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do-\do\_\do\.}
+
+\begin{abstract}
+The regular icosahedron $\mathrm{Ico}$ has twelve vertices, thirty edges, independence number three, maximum cut twenty, and uncurved copositive pseudometric ceiling $\kappa_m(\mathrm{Ico}) = 21$. Completing the classification of curvature-constrained copositive edge sums across all five Platonic graphs and sharpening Garman's Bruhat--Tits $\mathrm{CN}_4$ upper bound $\kappa(\mathrm{Ico}) \le 2099/100$, we prove unconditionally that for every $12$-point Ptolemaic (and hence every $\CAT$) pseudometric $d$ obeying Zhou's normalized copositive diameter bound $\mathcal{C}(d) \le 1$, the edge-distance sum satisfies $F(d) \le 81/4 = 20.25$, with equality if and only if $d$ is one of the $20$ equilateral-triangle $4 \mid 4 \mid 4$ pseudometrics placing three $4$-vertex blocks (each inducing a single internal edge and nine cross-edges to each other block) at the vertices of an equilateral triangle of side $3/4$ in $\R^2$. Moreover, whenever $\delta := 81/4 - F(d) \le 1/1000$, there is a unique nearest $4 \mid 4 \mid 4$ maximizer $d_m$ satisfying $\|d - d_m\|_2^2 \le 1750\,\delta$.
+
+Around each $4 \mid 4 \mid 4$ maximizer, an analytic four-point cut-cone and centered Ptolemy inequality proves conical rigidity on $\{Y_m(d) \le 1/4\}$. Fourteen exact rational degree-two Voronoi-cell certificates cover $Y_1(d) \in [1/4, 13/2]$, and an $I_h$-equivariant degree-three localizing-SOS and copositive-RLT certificate closes the $20$-maximizer mixture obstruction on $\Omega_{13/2} := \{d : \min_{1 \le m \le 20} Y_m(d) \ge 13/2\}$. Conditional on recent graph-tensor spectral-duality preprints, this yields $\Rtilde_{\F}(\GT_n(\mathrm{Ico})) \le n^{81/4}$, matching the $9$-fold matrix-multiplication barrier $9 \cdot \frac{9}{4}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $G = (V, E)$ be a finite simple graph on $N = |V|$ vertices. For a symmetric hollow function $d : V \times V \to \R_{\ge 0}$, define its edge sum and normalized copositive diameter functional by
+\begin{equation}
+  \label{eq:F-and-C}
+  F(d) \;:=\; \sum_{\{u,v\} \in E} d_{uv},
+  \qquad
+  \mathcal{C}(d) \;:=\; 4 \max_{\mu \in \Delta_{N-1}} \sum_{0 \le i < j < N} \mu_i \mu_j d_{ij},
+\end{equation}
+where $\Delta_{N-1} := \{\mu \in \R_{\ge 0}^V : \sum_{v \in V} \mu_v = 1\}$. Viewing $d$ as an $N \times N$ hollow symmetric matrix $D$ and writing $J$ for the $N \times N$ all-ones matrix, $\mathcal{C}(d) \le 1$ is equivalent to $J - 2D \in \COP_N$ \cite{Dur10,Zho26}. As in our companion study of the regular dodecahedron \cite{Bro26c}, we investigate the $\CAT$ and Ptolemaic graph constants
+\begin{align}
+  \kappa(G) &\;:=\; \sup\bigl\{ F(d) : d \text{ is a $\CAT$ pseudometric on $V$ with } \mathcal{C}(d) \le 1 \bigr\}, \label{eq:def-kappa}\\
+  \kappa_P(G) &\;:=\; \sup\bigl\{ F(d) : d \text{ is a Ptolemaic pseudometric on $V$ with } \mathcal{C}(d) \le 1 \bigr\}, \label{eq:def-kappaP}
+\end{align}
+where $d$ is \emph{$\CAT$} if its metric quotient embeds isometrically into a $\CAT$ space, and \emph{Ptolemaic} if every quadruple $(u, v, x, y) \in V^4$ obeys Ptolemy's inequality
+\begin{equation}
+  \label{eq:ptolemy}
+  d_{ux} d_{vy} + d_{uy} d_{vx} - d_{uv} d_{xy} \;\ge\; 0.
+\end{equation}
+Since every $\CAT$ space is Ptolemaic \cite[Theorem~1.3]{FLS07} and every nontrivial cut pseudometric $\delta_S(i, j) := |\mathbf{1}_S(i) - \mathbf{1}_S(j)|$ embeds into $\R^1$ with $\mathcal{C}(\delta_S) = 1$, one has $\MaxCut(G) \le \kappa(G) \le \kappa_P(G) \le \kappa_m(G)$, where $\kappa_m(G)$ omits \eqref{eq:ptolemy} \cite{Zho26,WCLG26}.
+
+These constants govern Euclidean and $\CAT$ wire-price upper bounds on the asymptotic rank $\Rtilde_{\F}(\GT_n(G)) = \lim_{k \to \infty} \mathrm{R}_{\F}(\GT_n(G)^{\otimes k})^{1/k}$ of the $V$-party graph tensor $\GT_n(G)$ ($n \ge 2$) \cite{Str88,CVZ19,WZ26}: recent preprints of Zhou \cite{Zho26,Zho26b}, OpenAI \cite{OAI26}, Wang, Cao, Li, and Gao \cite{WCLG26}, and Tomar \cite{Tom26}, building on polynomial-packing bounds for matrix multiplication \cite{CW90,ADVW25,Pas26,AvdBZ26}, establish $\tau_{\F, n}(G) := \log_n \Rtilde_{\F}(\GT_n(G)) \le \kappa(G) \le \kappa_P(G)$. On $C_5$, Anand \cite{Ana26} proved $\kappa(C_5) = 49/12 > 4 = \MaxCut(C_5)$ via Reshetnyak majorization \cite{Res68}; on the Petersen graph, $\kappa(\mathrm{Petersen}) = \kappa_P(\mathrm{Petersen}) = \MaxCut(\mathrm{Petersen}) = 12$ \cite{Bro26}; and on its line graph, $\kappa(\Lambda(\mathrm{Petersen})) = \kappa_P(\Lambda(\mathrm{Petersen})) = 64/3 > 20$ via planar equilateral-triangle configurations \cite{Bro26b}.
+
+Among the five Platonic graphs, three admit immediate elementary evaluations:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Tetrahedron $K_4$ ($4$ vertices, $6$ edges):} Testing $\mu = \frac{1}{4}\mathbf{1}_4$ in \eqref{eq:F-and-C} gives $\frac{1}{4} F(d) \le 1$, so $\kappa(K_4) = \kappa_P(K_4) = \MaxCut(K_4) = 4$.
+  \item \emph{Cube $Q_3$ ($8$ vertices, $12$ edges, bipartite):} Testing $\mu = \frac{1}{2}(e_u + e_v)$ on each edge gives $d_{uv} \le 1$, so $\kappa(Q_3) = \kappa_P(Q_3) = \MaxCut(Q_3) = 12$.
+  \item \emph{Octahedron $K_{2,2,2}$ ($6$ vertices, $12$ edges, $8$ triangular faces):} Testing $\mu = \frac{1}{3}(e_u + e_v + e_w)$ on each triangular face gives $d_{uv} + d_{vw} + d_{wu} \le 9/4$; summing over all $8$ faces (which double-cover the $12$ edges) gives $F(d) \le 9$, attained by mapping the three $2$-vertex independent parts to an equilateral triangle of side $3/4$ in $\R^2$, so $\kappa(\mathrm{Oct}) = \kappa_P(\mathrm{Oct}) = 9 > 8 = \MaxCut(\mathrm{Oct})$.
+\end{itemize}
+For the two $30$-edge icosahedral Platonic duals \cite{Vex26}, the regular dodecahedron $\mathrm{Dod}$ ($20$ vertices, $30$ edges) was recently shown to satisfy $\kappa(\mathrm{Dod}) = \kappa_P(\mathrm{Dod}) = \MaxCut(\mathrm{Dod}) = 24$ across all $125$ maximum-cut maximizers \cite{Bro26c}. Its planar dual, the \emph{regular icosahedron} $\mathrm{Ico} = (V, E)$---the $5$-regular Platonic triangulation on $12$ vertices, $30$ edges, $20$ triangular faces, $\binom{12}{2} = 66$ vertex pairs, and automorphism group $I_h \cong A_5 \times C_2$ of order $120$---exhibits fundamentally different behavior. Classifying all ten $5$-regular graphs on at most $12$ vertices, Garman \cite{Gar26} recently identified $\mathrm{Ico}$ as the unique quintic graph on $N \le 12$ vertices whose $\CAT$ edge sum drops strictly below Zhou's uncurved copositive pseudometric ceiling $\kappa_m(\mathrm{Ico}) = 21$, certifying the partial drop $\kappa(\mathrm{Ico}) \le 2099/100 = 20.99$ via a $6907$-leaf Bruhat--Tits $\mathrm{CN}_4$ branch-and-bound tree. Structurally:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Exhaustive enumeration of all $2^{11} = 2048$ cuts shows $\MaxCut(\mathrm{Ico}) = 20$, attained strictly at $36$ balanced $6 \mid 6$ cuts.
+  \item Without curvature, testing $\mu_v = \frac{2}{7} e_v + \frac{1}{7}\mathbf{1}_{N(v)}$ on each vertex neighborhood $N(v) \cong C_5$ and bounding each of the five cycle edges of $N(v)$ by two chords yields $F(d) \le 21$ (Lemma~\ref{lem:basic-ico}(a)), matching Garman's copositive witness ceiling $\kappa_m(\mathrm{Ico}) = 21$ \cite{Gar26} (attained in the limit at $d_{uv} = 7/10$ on edges and $7/20$ on non-edges, which violates Ptolemy's inequality on every wheel $C_5$). Summing the triangle bound $d_{uv} + d_{vw} + d_{wu} \le 9/4$ over the $20$ faces would allow $45/2 = 22.5$, but $\alpha(\mathrm{Ico}) = 3$, so \emph{every} $4$-vertex subset of $V$ induces at least one edge of $\mathrm{Ico}$.
+  \item Consequently, any $4 \mid 4 \mid 4$ partition $V = A \sqcup B \sqcup C$ ($|A| = |B| = |C| = 4$) collapses at least $1 + 1 + 1 = 3$ internal edges to distance $0$, leaving at most $27$ cross-edges. There are exactly $20$ partitions of $V$ into three $4$-sets each inducing a single edge (with $9$ cross-edges between every pair of blocks). Placing $A, B, C$ at the vertices of an equilateral triangle of side $3/4$ in $\R^2$ produces $20$ Euclidean (hence $\CAT$ and Ptolemaic) pseudometrics $d_1, \dots, d_{20}$ with $\mathcal{C}(d_m) = 1$ and $F(d_m) = 27 \cdot \frac{3}{4} = \frac{81}{4} = 20.25 > 20 = \MaxCut(\mathrm{Ico})$.
+\end{itemize}
+
+\subsection{Main results and reader's guide}
+\label{subsec:results-guide}
+
+We prove that $81/4$ is the exact global maximum of $F(d)$ over all Ptolemaic and $\CAT$ pseudometrics on $\mathrm{Ico}$ with $\mathcal{C}(d) \le 1$, that the $20$ equilateral $4 \mid 4 \mid 4$ pseudometrics exhaust all maximizers, and that near-maximizers obey an explicit quadratic $\ell_2$ stability estimate.
+
+\begin{theorem}[Sharp Ptolemaic and $\CAT$ Bound and $20$-Maximizer Rigidity]
+\label{thm:main}
+Let $\mathrm{Ico} = (V, E)$ be the regular icosahedron ($|V| = 12$, $|E| = 30$). For every Ptolemaic pseudometric $d$ on $V$ satisfying $\mathcal{C}(d) \le 1$,
+\begin{equation}
+  \label{eq:main-bound}
+  F(d) \;=\; \sum_{\{u,v\} \in E} d_{uv} \;\le\; \frac{81}{4} \;=\; 20.25,
+\end{equation}
+with equality $F(d) = 81/4$ if and only if $d \in \{d_1, \dots, d_{20}\}$ is one of the $20$ equilateral-triangle $4 \mid 4 \mid 4$ pseudometrics of $\mathrm{Ico}$ ($d_m(u, v) = 0$ within each $4$-block and $d_m(u, v) = 3/4$ across distinct blocks). In particular,
+\begin{equation}
+  \label{eq:kappa-ico}
+  \kappa(\mathrm{Ico}) \;=\; \kappa_P(\mathrm{Ico}) \;=\; \frac{81}{4} \;>\; 20 \;=\; \MaxCut(\mathrm{Ico}),
+\end{equation}
+and the $\CAT$ and Ptolemaic maximizer sets coincide.
+\end{theorem}
+
+\begin{theorem}[Quantitative $\ell_2$ Stability]
+\label{thm:stability}
+Let $\mathrm{Ico} = (V, E)$ be the regular icosahedron, and write $\|x\|_2^2 := \sum_{0 \le i < j < 12} x_{ij}^2$ across all $66$ unordered vertex pairs. Set $\delta_0 := 1/1000$. For every Ptolemaic pseudometric $d$ on $V$ with $\mathcal{C}(d) \le 1$, if
+\begin{equation}
+  \label{eq:stab-hyp}
+  \delta \;:=\; \frac{81}{4} - F(d) \;\le\; \delta_0 \;=\; \frac{1}{1000},
+\end{equation}
+then there exists a unique $m \in \{1, \dots, 20\}$ such that
+\begin{equation}
+  \label{eq:stab-bound}
+  \|d - d_m\|_2^2 \;\le\; 1750\,\delta,
+\end{equation}
+and $d_m$ is simultaneously the unique nearest $4 \mid 4 \mid 4$ maximizer to $d$ in $\ell_2$ (distinct maximizers satisfy $\|d_{m_1} - d_{m_2}\|_2^2 \ge 27/4$).
+\end{theorem}
+
+Unlike the regular dodecahedron, where $2$-point bipartite cuts match the upper bound $24$ from below, contracting the three $4$-vertex blocks of any $4 \mid 4 \mid 4$ maximizer degenerates $\GT_n(\mathrm{Ico})$ (by rank-$1$ projections along the three internal edges) to the $3$-party matrix-multiplication tensor $\langle n^9, n^9, n^9 \rangle \cong \langle n, n, n \rangle^{\otimes 9}$, whose asymptotic rank exponent is $9 \omega$ ($\omega \in [2, 2.371552]$). Thus $\kappa(\mathrm{Ico}) = 81/4 = 9 \cdot \frac{9}{4}$ reflects nine copies of the Pass--Zhou Euclidean spectral-price barrier $\kappa(K_3) = 9/4$ \cite{Pas26,Zho26}.
+
+\begin{corollary}[Conditional Graph-Tensor Asymptotic Rank Bounds]
+\label{cor:tensor}
+Unconditionally, for every field $\F$ and integer $n \ge 2$, $\max(n^{20}, n^{9 \omega_{\F}}) \le \Rtilde_{\F}(\GT_n(\mathrm{Ico}))$, where $\omega_{\F}$ is the exponent of matrix multiplication over $\F$. Conditionally, under either (i) hypotheses \textup{(H1)}, \textup{(H3)}, \textup{(H5)}, and \textup{(H6)} of Tomar's Proposition~8.4 \cite{Tom26}, or (ii) Zhou's wire-price copositive lemma \cite[Lemma~5.1]{Zho26} together with OpenAI's spectral $\CAT$ theorems \cite{OAI26} (cf.\ \cite[\S2.2]{Ana26}), one has
+\begin{equation}
+  \label{eq:tensor-bound}
+  \tau_{\F, n}(\mathrm{Ico}) \;=\; \log_n \Rtilde_{\F}\bigl(\GT_n(\mathrm{Ico})\bigr) \;\le\; \frac{81}{4},
+  \qquad\text{equivalently}\qquad
+  \Rtilde_{\F}\bigl(\GT_n(\mathrm{Ico})\bigr) \;\le\; n^{81/4},
+\end{equation}
+and no $\CAT$ or Ptolemaic wire-price functional can yield an exponent strictly smaller than $81/4$.
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\caption{Global domain partition of Ptolemaic pseudometrics on $\mathrm{Ico}$ using the $20$ Voronoi defect functionals $Y_m(d) := \sum_{\{u,v\}: d_m(u,v)=0} d_{uv}$. Every certified strip and complement ceiling satisfies $U < 20.249 = 81/4 - 1/1000$, establishing $\delta_0 = 1/1000$ unconditionally.}
+\label{tab:overview}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
+\toprule
+Subdomain & Proof and certificate method & Certified conclusion \\
+\midrule
+$\mathcal{V}_1 \cap \{Y_1(d) \in [0, 1/4]\}$ (Section~\ref{sec:local}) & Analytic $\mathrm{MET}_4 = \mathrm{CUT}_4$ identity + centered $4$-point Ptolemy & $F(d) \le 81/4 - \frac{1781}{104976} Y_1$ (or $\le \frac{13115}{648}$); equality iff $d = d_1$; $\|d - d_1\|_2^2 \le 1750\,\delta$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [1/4, 7/10]\}$ & $S_3$ degree-$2$ SOS + $220$ $3$-pt COP (\nolinkurl{strip_deg2_01_0p25_0p70.json}) & $F(d) \le U_1 < 20.237702 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [7/10, 7/5]\}$ & $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (\nolinkurl{strip_deg2_02_0p70_1p40.json}) & $F(d) \le U_2 < 20.183064 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [7/5, 11/5]\}$ & $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (\nolinkurl{strip_deg2_03_1p40_2p20.json}) & $F(d) \le U_3 < 20.164257 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [11/5, 14/5]\}$ & $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (\nolinkurl{strip_deg2_04_2p20_2p80.json}) & $F(d) \le U_4 < 20.205167 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [14/5, 3]\}$ & $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (\nolinkurl{strip_deg2_05_2p80_3p00.json}) & $F(d) \le U_5 < 20.210727 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [3, 63/20]\}$ & $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (\nolinkurl{strip_deg2_06_3p00_3p15.json}) & $F(d) \le U_6 < 20.234527 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [63/20, 7/2]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_07_3p15_3p50.json}) & $F(d) \le U_7 < 20.206650 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [7/2, 4]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_08_3p50_4p00.json}) & $20 \le U_8 < 20.234414 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [4, 9/2]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_09_4p00_4p50.json}) & $20 \le U_9 < 20.220833 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [9/2, 5]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_10_4p50_5p00.json}) & $F(d) \le U_{10} < 20.224162 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [5, 11/2]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_11_5p00_5p50.json}) & $F(d) \le U_{11} < 20.234174 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [11/2, 6]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_12_5p50_6p00.json}) & $F(d) \le U_{12} < 20.243082 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [6, 25/4]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_13_6p00_6p25.json}) & $F(d) \le U_{13} < 20.241186 < 20.249$ \\
+$\mathcal{V}_1 \cap \{Y_1(d) \in [25/4, 13/2]\}$ & $S_3$ degree-$2$ SOS + $12$-pt QP-COP (\nolinkurl{strip_deg2_14_6p25_6p50.json}) & $F(d) \le U_{14} < 20.241842 < 20.249$ \\
+$\Omega_{13/2} := \bigcap_{m=1}^{20} \{Y_m(d) \ge 13/2\}$ (Section~\ref{sec:deg3}) & $I_h$ degree-$3$ localizing-SOS + QP-COP (\nolinkurl{complement_ih_deg3.json}) & $18 \le U_{\mathrm{comp}} < 20.239561 < 20.249$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reader's guide.}
+Table~\ref{tab:overview} outlines the global domain cover. Sections~\ref{sec:structure} and~\ref{sec:local} are purely deductive and hand-checkable: Section~\ref{sec:structure} constructs $\mathrm{Ico}$ in $\Z[\phi]^3$, proves $F(d) \le 21$ without curvature, classifies all $20$ equilateral $4 \mid 4 \mid 4$ maximizers, proves $I_h$-transitivity with stabilizer $S_3$, and explains why degree-$2$ moment relaxations require Voronoi-strip localization below the $4$-maximizer cross-defect threshold $27/4 = 6.75$; Section~\ref{sec:local} gives an elementary $15$-line proof of local conical rigidity on $\{Y_m(d) \le 1/4\}$ and derives the quantitative $\ell_2$ stability bound \eqref{eq:stab-bound}. Section~\ref{sec:deg2} presents the fourteen contiguous degree-$2$ Voronoi-strip relaxations covering $Y_1(d) \in [1/4, 13/2]$ via $3$-vertex and multi-start $12$-vertex copositive RLT cuts, Section~\ref{sec:deg3} describes the $I_h$-equivariant degree-$3$ localizing-SOS closure on $\Omega_{13/2}$ and completes Theorems~\ref{thm:main} and~\ref{thm:stability} and Corollary~\ref{cor:tensor}, and Section~\ref{sec:verification} documents the standalone zero-float verification pipeline and AI contributions.
+
+\section{Icosahedral Structure and the \texorpdfstring{$20$}{20} Equilateral \texorpdfstring{$4 \mid 4 \mid 4$}{4|4|4} Maximizers}
+\label{sec:structure}
+
+Let $\phi := (1 + \sqrt{5})/2$ ($\phi^2 = \phi + 1$). Ordering the $12$ vertices $V = \{0, 1, \dots, 11\}$ of $\mathrm{Ico}$ as the cyclic golden-rectangle points $(0, s_1, s_2 \phi)$, $(s_1, s_2 \phi, 0)$, and $(s_2 \phi, 0, s_1)$ for $s_1, s_2 \in \{-1, 1\}$, two vertices $i < j$ form an edge $\{i, j\} \in E$ if and only if $\|v_i - v_j\|_2^2 = 4$ in $\Z[\phi]$. This yields $30$ edges (graph distance $1$), $30$ distance-$2$ pairs, $6$ antipodal distance-$3$ pairs ($66$ unordered pairs in total, indexed lexicographically as $1, \dots, 66$ with homogenized vector $z(d) = (1, d_1, \dots, d_{66})^\top \in \R^{67}$), $20$ triangular faces, and $|\Aut(\mathrm{Ico})| = 120$.
+
+\begin{lemma}[Elementary Box, Copositive Neighborhood, and $4 \mid 4 \mid 4$ Realizability Bounds]
+\label{lem:basic-ico}
+Let $d$ be any pseudometric on $\mathrm{Ico}$ with $\mathcal{C}(d) \le 1$.
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item For every pair $\{i, j\}$, $0 \le d_{ij} \le 1$; for every triple $\{u, v, w\}$, $d_{uv} + d_{vw} + d_{wu} \le 9/4$; and $F(d) \le 21$ (so $\kappa_m(\mathrm{Ico}) \le 21$).
+  \item Every $4$-element subset $S \subset V$ contains at least one edge of $\mathrm{Ico}$ ($\alpha(\mathrm{Ico}) = 3$). There are exactly $20$ unordered partitions $V = A_m \sqcup B_m \sqcup C_m$ ($m = 1, \dots, 20$) into three $4$-element blocks each inducing a single edge; for each $m$, every pair of blocks spans exactly $9$ edges of $\mathrm{Ico}$, $I_h = \Aut(\mathrm{Ico})$ acts transitively on these $20$ partitions with stabilizer isomorphic to $S_3$ of order $6$, and each defect functional $Y_m(d) := \sum_{\{u,v\} \in \binom{A_m}{2} \cup \binom{B_m}{2} \cup \binom{C_m}{2}} d_{uv}$ satisfies $0 \le Y_m(d) \le 27/2$.
+  \item For each $m \in \{1, \dots, 20\}$, setting $d_m(u, v) := 0$ if $u, v$ lie in the same block of $(A_m, B_m, C_m)$ and $d_m(u, v) := 3/4$ otherwise defines an Euclidean (hence $\CAT$ and Ptolemaic) pseudometric satisfying $\mathcal{C}(d_m) = 1$ and $F(d_m) = 81/4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Testing $\mu = \frac{1}{2}(e_i + e_j)$ and $\mu = \frac{1}{3}(e_u + e_v + e_w)$ in \eqref{eq:F-and-C} gives $d_{ij} \le 1$ and $Q_{\{u,v,w\}}(d) := 1 - \frac{4}{9}(d_{uv} + d_{vw} + d_{wu}) \ge 0$. For each vertex $v \in V$, its neighborhood $N(v)$ induces a $5$-cycle; bounding each cycle edge $\{a, b\} \in E(N(v))$ by $d_{aw} + d_{bw} - d_{ab} \ge 0$ (where $w \in N(v)$ is opposite $\{a, b\}$) shows $\sum_{\{a,b\} \in \binom{N(v)}{2}} d_{ab} \ge \frac{3}{2}\sum_{e \in E(N(v))} d_e$. Testing $\mu_v = \frac{2}{7} e_v + \frac{1}{7}\mathbf{1}_{N(v)} \in \Delta_{11}$ in \eqref{eq:F-and-C} gives $\frac{8}{49}\sum_{u \in N(v)} d_{vu} + \frac{6}{49}\sum_{e \in E(N(v))} d_e \le 1$; summing over all $12$ vertices double-counts every edge in both sums and yields $(\frac{16}{49} + \frac{12}{49}) F(d) = \frac{4}{7} F(d) \le 12$, i.e., $F(d) \le 21$, proving~(a). Part~(b) is a finite combinatorial check verified exhaustively in \nolinkurl{verify_icosahedron_exact.py} (for example, $d_1$ corresponds to $A_1 = \{0, 1, 4, 11\}$, $B_1 = \{2, 3, 5, 9\}$, $C_1 = \{6, 7, 8, 10\}$ with internal edges $\{0,1\}$, $\{3,9\}$, $\{6,10\}$; since $\sum_{v \in A_m} \deg(v) = 20$ and $A_m$ has $1$ internal edge, $A_m$ sends $18$ edges to $B_m \cup C_m$, and similarly $B_m, C_m$, forcing $(e(A_m, B_m), e(A_m, C_m), e(B_m, C_m)) = (9, 9, 9)$). Summing $\frac{9}{8} Q_T(d) \ge 0$ over the $\binom{4}{3} = 4$ triples $T$ in each of $A_m, B_m, C_m$ double-covers all $18$ internal pairs and gives the exact identity $\frac{27}{2} - Y_m(d) = \frac{9}{8}\sum_{X \in \{A_m, B_m, C_m\}} \sum_{T \in \binom{X}{3}} Q_T(d) \ge 0$. For~(c), mapping $A_m, B_m, C_m$ to $(0, 0)$, $(3/4, 0)$, and $(3/8, 3\sqrt{3}/8)$ in $\R^2$ realizes $d_m$ in $\R^2$; for any $\mu \in \Delta_{11}$ with block sums $(\alpha, \beta, \gamma) := (\mu(A_m), \mu(B_m), \mu(C_m)) \in \Delta_2$, $4 \sum_{i < j} \mu_i \mu_j d_m(i, j) = 3(\alpha \beta + \beta \gamma + \gamma \alpha) \le (\alpha + \beta + \gamma)^2 = 1$, with equality at $\alpha = \beta = \gamma = 1/3$.
+\end{proof}
+
+\paragraph{Voronoi reduction and the $20$-maximizer degree-$2$ mixture obstruction.}
+Given any pseudometric $d$, pick $m_* \in \arg\min_{1 \le m \le 20} Y_m(d)$; by $I_h$-transitivity (Lemma~\ref{lem:basic-ico}(b)), choosing $g \in I_h$ sending $(A_{m_*}, B_{m_*}, C_{m_*})$ to $(A_1, B_1, C_1)$ maps $d$ into the canonical Voronoi cell
+\begin{equation}
+  \label{eq:voronoi-cell}
+  \mathcal{V}_1 \;:=\; \bigl\{ d : Y_1(d) \le Y_m(d) \text{ for all } m \in \{2, \dots, 20\} \bigr\}.
+\end{equation}
+Notice why degree-$2$ moment relaxations cannot close $[0, 27/2]$ globally without strip localization: across $m \in \{2, \dots, 20\}$, $Y_1(d_m)$ takes the values $9/2$ (three times), $33/4$ (six times), and $9$ (ten times), while $Y_m(d_m) = 0$. Consequently, the uniform convex mixture $\mathbb{P} = \frac{1}{20}\sum_{m=1}^{20} \delta_{d_m}$ of the $20$ actual maximizers satisfies every valid degree-$2$ metric, Ptolemaic, and copositive inequality, achieves $\mathbb{E}[F(d)] = 81/4$, and obeys $\mathbb{E}[Y_m(d) - Y_1(d)] = 0$ with $\mathbb{E}[Y_1(d)] = \frac{153}{20} = 7.65$. Even after multiplying Voronoi slacks by box and copositive constraints on narrow strips $[y_{\mathrm{lo}}, y_{\mathrm{hi}}]$---which eliminates pure convex mixtures of $\{d_1, \dots, d_{20}\}$---four pairwise-complementary maximizers with pairwise cross-defects $9$ attain average defect $\frac{3}{4} \cdot 9 = \frac{27}{4} = 6.75$, creating perturbed degree-$2$ pseudo-moment witnesses above $20.25$ as $y_{\mathrm{hi}} \to 27/4$. By contrast, across $Y_1(d) \in [1/4, 13/2]$ ($13/2 = 6.50 < 27/4$), pure degree-$2$ Voronoi strips equipped with dynamic $12$-vertex copositive RLT cuts stay uniformly below $20.2431 < 20.249$, while on the $I_h$-invariant complement $\Omega_{13/2} := \bigcap_{m=1}^{20} \{Y_m(d) \ge 13/2\}$ the degree-$3$ localizing matrix $\mathbb{E}[(Y_m(d) - 13/2) z(d) z(d)^\top]$ separates every remaining mixture configuration.
+
+\section{Analytic Local Rigidity and Quantitative \texorpdfstring{$\ell_2$}{l2} Stability on \texorpdfstring{$\{Y_1(d) \le 1/4\}$}{\{Y\_1(d) <= 1/4\}}}
+\label{sec:local}
+
+Fix the canonical $4 \mid 4 \mid 4$ partition $(A, B, C) := (A_1, B_1, C_1)$. Order the four vertices of each block $X \in \{A, B, C\}$ as $(x_1, x_2, x_3, x_4)$ so that $\{x_1, x_2\} \in E$ is the unique internal icosahedron edge of $X$ and $\{x_3, x_4\} \notin E$ is the complementary non-edge pair. Define the block probability vector
+\begin{equation}
+  \label{eq:def-p4}
+  p \;:=\; \Bigl(\frac{2}{9},\, \frac{2}{9},\, \frac{5}{18},\, \frac{5}{18}\Bigr)^\top \;\in\; \Delta_3,
+\end{equation}
+and for each block $X \in \{A, B, C\}$ define its internal defect $y_X := \sum_{1 \le i < k \le 4} d_{x_i x_k}$, internal quadratic mass $h_X := \sum_{1 \le i < k \le 4} p_i p_k d_{x_i x_k}$, vertex spread vector $u_{X, i} := \sum_{k=1}^4 p_k d_{x_i x_k}$ ($i = 1, 2, 3, 4$), and total defect $Y := y_A + y_B + y_C = Y_1(d)$. For the three unordered block pairs, set
+\begin{equation}
+  \label{eq:def-abc}
+  a \;:=\; \sum_{i=1}^4 \sum_{j=1}^4 p_i p_j d_{a_i b_j}, \qquad
+  b \;:=\; \sum_{i=1}^4 \sum_{j=1}^4 p_i p_j d_{a_i c_j}, \qquad
+  c \;:=\; \sum_{i=1}^4 \sum_{j=1}^4 p_i p_j d_{b_i c_j}.
+\end{equation}
+
+\begin{lemma}[Constructive Four-Point Cut-Cone Identity and Block Inequalities]
+\label{lem:4pt-cuts}
+Every $4$-point pseudometric $d$ on $\{1, 2, 3, 4\}$ is an explicit nonnegative linear combination of at most six nonzero cut pseudometrics $\delta_S$ ($\emptyset \ne S \subsetneq \{1, 2, 3, 4\}$). Consequently, for each block $X \in \{A, B, C\}$:
+\begin{equation}
+  \label{eq:4pt-bounds}
+  9 h_X - d_{x_1 x_2} - d_{x_3 x_4} \;\ge\; \frac{1}{16}\, y_X, \qquad
+  d_{x_1 x_2} + d_{x_3 x_4} \;\le\; \frac{1}{2}\, y_X, \qquad
+  h_X \;\le\; \frac{65}{972}\, y_X.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Permute $\{2, 3, 4\}$ so that the three matching sums satisfy $s_1 := d_{12} + d_{34} \le s_2 := d_{13} + d_{24} \le s_3 := d_{14} + d_{23}$. Define the six weights $w_{12} := \frac{1}{2}(s_3 - s_1) \ge 0$, $w_{13} := \frac{1}{2}(s_3 - s_2) \ge 0$, $w_1 := \frac{1}{2}(d_{12} + d_{13} - d_{23}) \ge 0$, $w_2 := \frac{1}{2}(d_{12} + d_{24} - d_{14}) \ge 0$, $w_3 := \frac{1}{2}(d_{13} + d_{34} - d_{14}) \ge 0$, and $w_4 := \frac{1}{2}(d_{24} + d_{34} - d_{23}) \ge 0$ (nonnegative by $s_1 \le s_2 \le s_3$ and four triangle inequalities). Direct expansion verifies $d = \sum_{i=1}^4 w_i \delta_{\{i\}} + w_{12} \delta_{\{1,2\}} + w_{13} \delta_{\{1,3\}}$ identically on all six pairs. Because the seven nonzero cut rays on $\{1, 2, 3, 4\}$ have positive $y_X \in \{3, 4\}$, every homogeneous linear inequality $L(d) \ge \alpha y_X$ holds on all $4$-point pseudometrics if and only if it holds on all seven cut rays; evaluating the seven rational ratios gives the exact extrema $\min(9 h_X - d_{x_1 x_2} - d_{x_3 x_4})/y_X = 1/16$ (attained at $\delta_{\{1, 3\}}$ and $\delta_{\{1, 4\}}$), $\max(d_{x_1 x_2} + d_{x_3 x_4})/y_X = 1/2$, and $\max(h_X / y_X) = 65/972$ (attained at $\delta_{\{3\}}$ and $\delta_{\{4\}}$).
+\end{proof}
+
+\begin{lemma}[Centered Cross-Block Decomposition and Ptolemy--Triangle Bounds]
+\label{lem:cross-ptolemy}
+For each ordered block pair $(X, Z) \in \{(A, B), (A, C), (B, C)\}$, let $E^{(XZ)} \in \{0, 1\}^{4 \times 4}$ be its $9$-edge cross-adjacency matrix, with row sums $r^{(XZ)}_i = \sum_{j=1}^4 E^{(XZ)}_{ij}$ and column sums $s^{(XZ)}_j = \sum_{i=1}^4 E^{(XZ)}_{ij}$, and define the doubly-centered matrix
+\begin{equation}
+  \label{eq:def-MXZ}
+  M^{(XZ)}_{ij} \;:=\; E^{(XZ)}_{ij} - r^{(XZ)}_i p_j - p_i s^{(XZ)}_j + 9 p_i p_j \qquad (1 \le i, j \le 4).
+\end{equation}
+Then $\sum_{j=1}^4 M^{(XZ)}_{ij} = \sum_{i=1}^4 M^{(XZ)}_{ij} = 0$ for all $i, j$, and setting $\mathcal{E}_{XZ}(d) := \sum_{i,j=1}^4 M^{(XZ)}_{ij} d_{x_i z_j}$:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item $F(d) \le 9(a + b + c) + \sum_{X \in \{A, B, C\}}(d_{x_1 x_2} + d_{x_3 x_4}) + \mathcal{E}_{AB}(d) + \mathcal{E}_{AC}(d) + \mathcal{E}_{BC}(d)$;
+  \item $|\mathcal{E}_{XZ}(d)| \le \frac{155}{162}\min(y_X, y_Z)$ for every pseudometric $d$; and
+  \item If $d$ is Ptolemaic and $\bar{d}_{XZ} := \sum_{i,j} p_i p_j d_{x_i z_j} > 0$, then $|\mathcal{E}_{XZ}(d)| \le \frac{1195}{4374}\,\frac{y_X y_Z}{\bar{d}_{XZ}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\sum_j p_j = 1$ and $\sum_i r^{(XZ)}_i = \sum_j s^{(XZ)}_j = 9$, summing \eqref{eq:def-MXZ} over $j$ or $i$ gives $0$. Substituting $E^{(XZ)}_{ij} = r^{(XZ)}_i p_j + p_i s^{(XZ)}_j - 9 p_i p_j + M^{(XZ)}_{ij}$ into $\sum_{i,j} E^{(XZ)}_{ij} d_{x_i z_j}$ yields
+\[
+  \sum_{i,j=1}^4 E^{(XZ)}_{ij} d_{x_i z_j}
+  \;=\; 9 \bar{d}_{XZ} + \sum_{i=1}^4 \bigl(r^{(XZ)}_i - 9 p_i\bigr) r'^{(XZ)}_i + \sum_{j=1}^4 \bigl(s^{(XZ)}_j - 9 p_j\bigr) c'^{(XZ)}_j + \mathcal{E}_{XZ}(d),
+\]
+where $r'^{(XZ)}_i := \sum_{l=1}^4 p_l d_{x_i z_l}$ and $c'^{(XZ)}_j := \sum_{k=1}^4 p_k d_{x_k z_j}$. On block $A$, vertices $a_1, a_2$ have degree $1$ inside $A$ and degree $2$ to each of $B$ and $C$, matching $9 p_1 = 9 p_2 = 2$, whereas vertices $a_3, a_4$ have degree $0$ inside $A$ and split their $5$ external edges as $\{2, 3\}$ between $B$ and $C$, so $(r^{(AB)}_3 - 9 p_3, r^{(AB)}_4 - 9 p_4) = \pm(-\frac{1}{2}, +\frac{1}{2}) = -(r^{(AC)}_3 - 9 p_3, r^{(AC)}_4 - 9 p_4)$. Thus the margin discrepancy on $A$ sums to $\pm \frac{1}{2}\bigl[(r'^{(AB)}_4 - r'^{(AB)}_3) - (r'^{(AC)}_4 - r'^{(AC)}_3)\bigr] \le \frac{1}{2}(d_{a_3 a_4} + d_{a_3 a_4}) = d_{a_3 a_4}$ by the triangle inequality, and similarly on $B$ and $C$. Adding the three internal edges $d_{a_1 a_2} + d_{b_1 b_2} + d_{c_1 c_2}$ gives~(a).
+
+For~(b), since $\sum_i M^{(XZ)}_{ij} = 0$, $\mathcal{E}_{XZ}(d) = \sum_{i,j} M^{(XZ)}_{ij}(d_{x_i z_j} - c'^{(XZ)}_j)$. By the triangle inequality, $|d_{x_i z_j} - c'^{(XZ)}_j| \le \sum_{k=1}^4 p_k d_{x_i x_k} = u_{X, i}$, so $|\mathcal{E}_{XZ}(d)| \le \sum_{i=1}^4 (\sum_{j=1}^4 |M^{(XZ)}_{ij}|) u_{X, i} \le \frac{155}{162} y_X$ across all seven cut rays of Lemma~\ref{lem:4pt-cuts}; exchanging $X$ and $Z$ gives~(b).
+
+For~(c), since $\sum_j M^{(XZ)}_{ij} = \sum_i M^{(XZ)}_{ij} = 0$, we have the exact identity
+\[
+  \bar{d}_{XZ}\, \mathcal{E}_{XZ}(d)
+  \;=\; \sum_{i,j=1}^4 M^{(XZ)}_{ij}\bigl(\bar{d}_{XZ} d_{x_i z_j} - r'^{(XZ)}_i c'^{(XZ)}_j\bigr)
+      + \sum_{i,j=1}^4 M^{(XZ)}_{ij}\bigl(r'^{(XZ)}_i - \bar{d}_{XZ}\bigr)\bigl(c'^{(XZ)}_j - \bar{d}_{XZ}\bigr).
+\]
+Here $\bar{d}_{XZ} d_{x_i z_j} - r'^{(XZ)}_i c'^{(XZ)}_j = \sum_{k, l=1}^4 p_k p_l (d_{x_i z_j} d_{x_k z_l} - d_{x_i z_l} d_{x_k z_j})$. By Ptolemy's inequality \eqref{eq:ptolemy} on $(x_i, x_k, z_j, z_l)$ (when $M^{(XZ)}_{ij} > 0$) and on $(x_i, x_k, z_l, z_j)$ (when $M^{(XZ)}_{ij} < 0$), $|d_{x_i z_j} d_{x_k z_l} - d_{x_i z_l} d_{x_k z_j}| \le d_{x_i x_k} d_{z_j z_l}$, so $|\bar{d}_{XZ} d_{x_i z_j} - r'^{(XZ)}_i c'^{(XZ)}_j| \le u_{X, i} u_{Z, j}$. Likewise, $|r'^{(XZ)}_i - \bar{d}_{XZ}| \le u_{X, i}$ and $|c'^{(XZ)}_j - \bar{d}_{XZ}| \le u_{Z, j}$. Summing both terms gives $\bar{d}_{XZ}|\mathcal{E}_{XZ}(d)| \le 2 \sum_{i,j} |M^{(XZ)}_{ij}| u_{X, i} u_{Z, j}$; by bilinear decomposition into cut rays (Lemma~\ref{lem:4pt-cuts}), evaluating across all $49$ cut-ray pairs gives the exact maximum $\frac{1195}{4374} y_X y_Z$.
+\end{proof}
+
+\begin{proposition}[Conical Rigidity and $\ell_2$ Stability on $\{Y_1(d) \le 1/4\}$]
+\label{prop:local-ball}
+Let $d$ be a Ptolemaic pseudometric on $\mathrm{Ico}$ satisfying $\mathcal{C}(d) \le 1$ and $Y := Y_1(d) \le 1/4$. Then:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item $F(d) \le 81/4$, with equality $F(d) = 81/4$ if and only if $d = d_1$. Specifically, if $\min(a, b, c) \le 1/2$, then $F(d) \le \frac{13115}{648} = \frac{81}{4} - \frac{7}{648}$; if $\min(a, b, c) \ge 1/2$, then
+  \begin{equation}
+    \label{eq:conical-ball}
+    \delta \;:=\; \frac{81}{4} - F(d) \;\ge\; 9\Bigl(\frac{9}{4} - (a + b + c + h_A + h_B + h_C)\Bigr) + \frac{1781}{104976}\, Y \;\ge\; 0.
+  \end{equation}
+  \item Whenever $\delta = 81/4 - F(d) < 7/648$ and $Y \le 1/4$, one has $\|d - d_1\|_2^2 \le 1750\,\delta$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Suppose first that $\min(a, b, c) \le 1/2$, say $a \le 1/2$ by symmetry. Testing the simplex weight $\mu = (\frac{3}{10} p_A, \frac{3}{10} p_B, \frac{4}{10} p_C) \in \Delta_{11}$ in $\mathcal{C}(d) \le 1$ yields $\frac{9}{100} a + \frac{12}{100}(b + c) \le 1/4$, so $9(a + b + c) \le \frac{75}{4} + \frac{9}{4} a \le \frac{159}{8}$. Since $\min(y_A, y_B) + \min(y_A, y_C) + \min(y_B, y_C) \le y_A + y_B + y_C = Y$, Lemmas~\ref{lem:4pt-cuts} and~\ref{lem:cross-ptolemy}(a,b) give
+\[
+  F(d) \;\le\; \frac{159}{8} + \Bigl(\frac{1}{2} + \frac{155}{162}\Bigr) Y \;\le\; \frac{159}{8} + \frac{59}{162} \;=\; \frac{13115}{648} \;=\; \frac{81}{4} - \frac{7}{648} \;<\; \frac{81}{4}.
+\]
+
+Suppose now $\min(a, b, c) \ge 1/2$. Testing $\mu = (\frac{1}{3} p_A, \frac{1}{3} p_B, \frac{1}{3} p_C) \in \Delta_{11}$ in $\mathcal{C}(d) \le 1$ implies $s := \frac{9}{4} - (a + b + c + h_A + h_B + h_C) \ge 0$. Using $y_A y_B + y_A y_C + y_B y_C \le \frac{1}{3} Y^2$ and $\min(a, b, c) \ge 1/2$, Lemma~\ref{lem:cross-ptolemy}(c) yields $\mathcal{E}_{AB} + \mathcal{E}_{AC} + \mathcal{E}_{BC} \le 2 \cdot \frac{1195}{4374} \cdot \frac{1}{3} Y^2 = \frac{1195}{6561} Y^2$. Combining Lemma~\ref{lem:cross-ptolemy}(a) with the first inequality of \eqref{eq:4pt-bounds} gives, for $0 \le Y \le 1/4$,
+\[
+  F(d) \;\le\; \frac{81}{4} - 9 s - Y\Bigl(\frac{1}{16} - \frac{1195}{6561} Y\Bigr) \;\le\; \frac{81}{4} - 9 s - \frac{1781}{104976}\, Y,
+\]
+proving \eqref{eq:conical-ball}. If $F(d) = 81/4$, then $Y = 0$ (so $d$ is constant on each block and across each block pair, with $h_A = h_B = h_C = 0$) and $s = 0$, so $a + b + c = 9/4$; part~(b) below at $\delta = 0$ forces $a = b = c = 3/4$, i.e., $d = d_1$.
+
+For~(b), $\delta < 7/648$ excludes $\min(a, b, c) \le 1/2$, so $\min(a, b, c) > 1/2$ and \eqref{eq:conical-ball} gives $Y \le \frac{104976}{1781}\delta$ and $s \le \frac{1}{9}\delta$. Set $\tilde{s} := \frac{9}{4} - (a + b + c) = s + h_A + h_B + h_C \ge 0$; by \eqref{eq:4pt-bounds}, $\tilde{s} \le \frac{1}{9}\delta + \frac{65}{972} Y \le \frac{64961}{16029}\delta$. Write $\bar{a} := \frac{1}{3}(a + b + c) = \frac{3}{4} - \frac{\tilde{s}}{3} \le \frac{3}{4}$ and $(a, b, c) = (\bar{a} + \xi_1, \bar{a} + \xi_2, \bar{a} + \xi_3)$ with $\xi_1 + \xi_2 + \xi_3 = 0$. Since $a, b, c \in [1/2, 1]$, $\max_r |\xi_r| \le 1/3$, which implies $|\xi_1 \xi_2 \xi_3| \le \frac{1}{18}\|\xi\|_2^2$ (where $\|\xi\|_2^2 := \xi_1^2 + \xi_2^2 + \xi_3^2$) and ensures that $(u, v, w) := \frac{1}{3}(\xi_3, \xi_2, \xi_1)$ satisfies $|u|, |v|, |w| \le 1/9 < 1/3$. Evaluating $\mathcal{C}(d) \le 1$ at $\mu = ((\frac{1}{3}+u)p_A, (\frac{1}{3}+v)p_B, (\frac{1}{3}+w)p_C) \in \Delta_{11}$ yields the polynomial identity
+\[
+  \frac{1}{4} \;\ge\; \Bigl(\frac{1}{3}+u\Bigr)\Bigl(\frac{1}{3}+v\Bigr)a + \Bigl(\frac{1}{3}+u\Bigr)\Bigl(\frac{1}{3}+w\Bigr)b + \Bigl(\frac{1}{3}+v\Bigr)\Bigl(\frac{1}{3}+w\Bigr)c
+  \;=\; \frac{\bar{a}}{3} + \Bigl(\frac{1}{9} - \frac{\bar{a}}{18}\Bigr)\|\xi\|_2^2 + \frac{1}{3}\xi_1 \xi_2 \xi_3.
+\]
+Using $\bar{a} \le 3/4$ and $|\xi_1 \xi_2 \xi_3| \le \frac{1}{18}\|\xi\|_2^2$, the coefficient of $\|\xi\|_2^2$ is at least $\frac{1}{9} - \frac{1}{24} - \frac{1}{54} = \frac{11}{216}$, so $\frac{11}{216}\|\xi\|_2^2 \le \frac{1}{4} - \frac{\bar{a}}{3} = \frac{\tilde{s}}{9}$, giving $\|\xi\|_2^2 \le \frac{24}{11}\tilde{s}$. Finally, across the $18$ internal pairs $\sum_{\mathrm{int}} d_{uv}^2 \le Y^2 \le \frac{1}{4} Y$, while across each $16$-pair cross-block $X \times Z$, $|d_{x_i z_j} - \bar{d}_{XZ}| \le y_X + y_Z \le Y$, so $(d_{x_i z_j} - \frac{3}{4})^2 \le 2 Y^2 + 2(\bar{d}_{XZ} - \frac{3}{4})^2$. Summing over all $66$ pairs (with $\tilde{s} \le 3/4$) gives
+\[
+  \|d - d_1\|_2^2 \;\le\; \Bigl(\frac{1}{4} + 96 \cdot \frac{1}{4}\Bigr) Y + 32\Bigl(\frac{\tilde{s}^2}{3} + \|\xi\|_2^2\Bigr)
+  \;\le\; \frac{97}{4} Y + \frac{856}{11} \tilde{s}
+  \;\le\; \Bigl(\frac{97}{4}\cdot\frac{104976}{1781} + \frac{856}{11}\cdot\frac{64961}{16029}\Bigr)\delta \;<\; 1750\,\delta.
+\]
+\end{proof}
+
+\section{Degree-Two Voronoi-Strip Certificates Across \texorpdfstring{$Y_1(d) \in [1/4, 13/2]$}{Y\_1(d) in [1/4, 13/2]}}
+\label{sec:deg2}
+
+To close $\mathcal{V}_1 \cap \{Y_1(d) \in [1/4, 13/2]\}$ at degree~$2$, we work in the $409$-dimensional $S_3$-invariant space of symmetric matrices on $z(d) = (1, d_1, \dots, d_{66})^\top \in \R^{67}$, where $S_3 = \mathrm{Stab}_{I_h}(d_1)$ ($|S_3| = 6$). Orbit-localized Wedderburn decomposition splits this $67 \times 67$ moment cone into three sparse blocks of sizes $15$, $8$, and $22$ (at most $6$ nonzeros per basis column), allowing dual certificates to lift directly back to integer square vectors in $\Z^{67}$ without requiring Wedderburn coordinates in the standalone verifier. Alongside Ptolemy's inequality \eqref{eq:ptolemy}, we employ the two valid degree-$2$ copositive-curvature families established in \cite[\S4]{Bro26c}:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Copositive-split inequalities:} For any nonnegative integer weight vectors $r, s \in \Z_{\ge 0}^{12}$ with $W := \sum_{i=0}^{11}(r_i + s_i) > 0$, writing $X_w(d) := (\sum_i w_i)^2 - 4 \sum_{i < j} w_i w_j d_{ij}$, copositivity $J - 2D \in \COP_{12}$ implies \cite[Lemma~4.1]{Bro26c}
+  \begin{equation}
+    \label{eq:split-cop}
+    2\bigl(X_r(d) + X_s(d)\bigr) X_{r+s}(d) - \bigl(X_r(d) - X_s(d)\bigr)^2 \;\ge\; 0.
+  \end{equation}
+  \item \emph{Pair-SOC inequalities:} For any two pairs $(u, v)$ and $(x, y)$ in $V^2$ ($u \le v$, $x \le y$, $|\{u, v, x, y\}| \ge 3$, $d_{ii} := 0$), copositivity on $V$ implies \cite[Lemma~4.2]{Bro26c}
+  \begin{equation}
+    \label{eq:pair-soc}
+    (1 - d_{uv})(1 - d_{xy}) - \frac{1}{4}\Bigl(\sum_{a \in \{u,v\},\, b \in \{x,y\}} d_{ab} - 2\Bigr)^2 \;\ge\; 0.
+  \end{equation}
+\end{enumerate}
+
+Two families of copositive linear forms drive the degree-$2$ RLT products across $[1/4, 13/2]$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{All $\binom{12}{3} = 220$ three-vertex copositive forms} $Q_{\{u, v, w\}}(d) = 1 - \frac{4}{9}(d_{uv} + d_{vw} + d_{wu}) \ge 0$: at $d_1$, every transversal triple $(u, v, w) \in A_1 \times B_1 \times C_1$ ($4^3 = 64$ triples) has $d_1(u, v) = d_1(v, w) = d_1(w, u) = 3/4$ and satisfies $Q_{\{u, v, w\}}(d_1) = 0$. These $64$ sparse $4$-term forms are the exact extreme points of the active copositive simplex face $\{\mu \in \Delta_{11} : \mu(A_1) = \mu(B_1) = \mu(C_1) = 1/3\}$ at $d_1$, closing the near-maximizer transition $Y_1 \in [1/4, 63/20]$ across strips~$1$--$6$ (Table~\ref{tab:overview}).
+  \item \emph{Dynamic $12$-vertex integer copositive RLT cuts} $L(d) Q_a(d) \ge 0$, where $Q_a(d) := (\sum_i a_i)^{-2} X_a(d) \ge 0$ for primitive integer weights $a \in \Z_{\ge 0}^{12} \setminus \{0\}$ separated via multi-start pairwise Frank--Wolfe maximization of $\mathcal{C}(\mathbb{E}[L(d) D(d)])$ over $\Delta_{11}$ for each linear slack $L(d) \ge 0$ (Voronoi differences $Y_m - Y_1 \ge 0$, strip bounds $Y_1 - y_{\mathrm{lo}} \ge 0$, $Y_m - y_{\mathrm{lo}} \ge 0$, $y_{\mathrm{hi}} - Y_1 \ge 0$, triangle slacks, and box slacks). These asymmetric copositive cuts close strips~$7$--$14$ across $[63/20, 13/2]$.
+\end{enumerate}
+Note that all $36$ balanced $6 \mid 6$ maximum cuts satisfy $F(\delta_S) = 20$ and $\min_{1 \le m \le 20} Y_m(\delta_S) = 4$ (attained when $(|S \cap A_m|, |S \cap B_m|, |S \cap C_m|) = (4, 2, 0)$ up to permutation), landing at the shared boundary $Y_1 = 4$ of strips~$8$ ($[7/2, 4]$) and~$9$ ($[4, 9/2]$), which accordingly obey the soundness check $U_8, U_9 \ge 20$. Each exported JSON certificate stores positive integer weights $w_r \in \Z_{> 0}$ over valid degree-$\le 2$ pieces $g_r(d) \ge 0$ and integer square vectors $q_k \in \Z^{67}$ such that, after $S_3$-averaging across all $\binom{68}{2} = 2278$ degree-$\le 2$ monomials on $z(d)$,
+\begin{equation}
+  \label{eq:deg2-cert-id}
+  F(d) + \frac{1}{|S_3|} \sum_{g \in S_3} \left(\frac{1}{\mathrm{sz}^2}\sum_k \bigl(q_k^\top z(g \cdot d)\bigr)^2 + \frac{1}{\mathrm{sw}}\sum_r w_r g_r(g \cdot d)\right)
+  \;=\; R_0 + \sum_{1 \le i \le j \le 66} R_{ij}\, d_i d_j,
+\end{equation}
+where $d_0 := 1$ is absorbed into $R_{0, j} d_j$. Since $d \in [0, 1]^{66}$, every $d_i d_j \in [0, 1]$, yielding $F(d) \le R_0 + \sum_{i \le j} \max(0, R_{ij}) =: U_s < 20.249$ across all fourteen strips ($\max_{1 \le s \le 14} U_s = U_{12} < 20.243082$).
+
+\section{Degree-Three Localizing-SOS Closure on \texorpdfstring{$\Omega_{13/2}$}{Omega\_\{13/2\}} and Global Stitch}
+\label{sec:deg3}
+
+Combining Proposition~\ref{prop:local-ball} with the fourteen degree-$2$ Voronoi-strip certificates of Section~\ref{sec:deg2} establishes $F(d) \le 81/4$ (with equality only at $d_1$) across $\mathcal{V}_1 \cap \{Y_1(d) \le 13/2\}$. By $I_h$-transitivity over all $20$ Voronoi cells $\mathcal{V}_1, \dots, \mathcal{V}_{20}$, this proves Theorem~\ref{thm:main} across $\bigcup_{m=1}^{20} \{d : Y_m(d) \le 13/2\}$. Its set-theoretic complement is the $I_h$-invariant polyhedral domain
+\begin{equation}
+  \label{eq:def-omega}
+  \Omega_{13/2} \;:=\; \bigcap_{m=1}^{20} \Bigl\{ d : Y_m(d) \ge \frac{13}{2} \Bigr\}.
+\end{equation}
+Collapsing the $6$ antipodal distance-$3$ vertex pairs of $\mathrm{Ico}$ to the $6$ vertices of a regular simplex of side $3/5$ in $\R^5$ produces an explicit Euclidean pseudometric $d_{\mathrm{ant}} \in \Omega_{13/2}$ with $\mathcal{C}(d_{\mathrm{ant}}) = 1$, $\min_{1 \le m \le 20} Y_m(d_{\mathrm{ant}}) \ge 36/5 > 13/2$, and $F(d_{\mathrm{ant}}) = 18$, providing the concrete soundness witness $18 \le \sup_{d \in \Omega_{13/2}} F(d)$.
+
+Because $\Omega_{13/2}$ is invariant under the full icosahedral group $I_h$ of order $120$, the symmetric tensor power $\mathrm{Sym}^{\le 3}(\R^{67})^{I_h}$ has dimension only $556$ ($555$ non-constant degree-$\le 3$ monomial orbits $\bar{x}_1(d), \dots, \bar{x}_{555}(d) \in [0, 1]$). On $\Omega_{13/2}$, every valid linear form $L(d) \ge 0$---including $1$, $Y_m(d) - 13/2 \ge 0$, $27/2 - Y_m(d) \ge 0$ (Lemma~\ref{lem:basic-ico}(b), $m = 1, \dots, 20$), box and triangle slacks, and $12$-vertex integer copositive forms $Q_a(d) \ge 0$---yields four families of manifestly nonnegative degree-$\le 3$ polynomials:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Localizing sums of squares:} $L(d)\bigl(q^\top z(d)\bigr)^2 \ge 0$ for integer vectors $q \in \Z^{67}$ (encoding orbit-localized Wedderburn PSD blocks for $L \in \{1,\, Q_{\mathbf{1}_{12}},\, Y_1 - 13/2,\, 27/2 - Y_1\}$ together with integer-rounded negative-eigenvector cuts across localizing matrices);
+  \item \emph{Linear-by-quadratic products:} $L(d) Q(d) \ge 0$, where $Q(d) \ge 0$ is a $4$-point Ptolemy inequality \eqref{eq:ptolemy} or a pair-SOC inequality \eqref{eq:pair-soc};
+  \item \emph{Three-factor and dynamic copositive RLT products:} $L_1(d) L_2(d) Q_a(d) \ge 0$ and $L_1(d) L_2(d) L_3(d) \ge 0$, where $a \in \Z_{\ge 0}^{12} \setminus \{0\}$ is separated via multi-start Frank--Wolfe on the conditional matrices $\mathbb{E}[L_1(d) L_2(d) D(d)]$; and
+  \item \emph{Cubic box bounds:} $z_a(d) z_b(d) z_c(d) \ge 0$ and $1 - z_a(d) z_b(d) z_c(d) = (1 - z_a) + z_a(1 - z_b) + z_a z_b(1 - z_c) \ge 0$ on $[0, 1]^{66}$.
+\end{enumerate}
+Averaging over $g \in I_h$ in the certificate \nolinkurl{complement_ih_deg3.json} yields an exact rational identity
+\begin{equation}
+  \label{eq:deg3-cert-id}
+  F(d) + \frac{1}{120} \sum_{g \in I_h} \mathcal{S}_{\mathrm{deg3}}(g \cdot d)
+  \;=\; R_0 + \sum_{p=1}^{555} R_p\, \bar{x}_p(d),
+\end{equation}
+where $\mathcal{S}_{\mathrm{deg3}} \ge 0$ on $\Omega_{13/2}$ and $\bar{x}_p(d) \in [0, 1]$ for all $d \in [0, 1]^{66}$. Defining $U_{\mathrm{comp}} := R_0 + \sum_{p=1}^{555} \max(0, R_p)$, this certifies $18 \le U_{\mathrm{comp}} < 20.249 < 81/4$ for every Ptolemaic pseudometric $d \in \Omega_{13/2}$ with $\mathcal{C}(d) \le 1$.
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:stability} and Corollary~\ref{cor:tensor}]
+Let $d$ be any Ptolemaic pseudometric on $\mathrm{Ico}$ with $\mathcal{C}(d) \le 1$. If $d \in \Omega_{13/2}$, \eqref{eq:deg3-cert-id} gives $F(d) \le U_{\mathrm{comp}} < 20.249 < 81/4$. Otherwise $\min_{1 \le m \le 20} Y_m(d) < 13/2$; choosing $g \in I_h$ so that $g \cdot d \in \mathcal{V}_1$ gives $Y_1(g \cdot d) < 13/2$. If $Y_1(g \cdot d) \in [1/4, 13/2)$, one of the fourteen contiguous strip certificates \eqref{eq:deg2-cert-id} gives $F(d) = F(g \cdot d) \le \max_{1 \le s \le 14} U_s < 20.243082 < 81/4$. If $Y_1(g \cdot d) \in [0, 1/4]$, Proposition~\ref{prop:local-ball}(a) gives $F(d) = F(g \cdot d) \le 81/4$, with equality if and only if $g \cdot d = d_1$, i.e., $d = g^{-1} \cdot d_1 \in \{d_1, \dots, d_{20}\}$. Conversely, Lemma~\ref{lem:basic-ico}(c) shows each $d_m$ is Euclidean ($\CAT$ and Ptolemaic) with $\mathcal{C}(d_m) = 1$ and $F(d_m) = 81/4$, proving Theorem~\ref{thm:main}.
+
+For Theorem~\ref{thm:stability}, every strip upper bound satisfies $81/4 - U_s > 1/1000$ ($s = 1, \dots, 14$), the complement bound satisfies $81/4 - U_{\mathrm{comp}} > 1/1000$, and Proposition~\ref{prop:local-ball}(a) gives $81/4 - 13115/648 = 7/648 > 1/1000$. Thus every certified margin outside $\{Y_m < 1/4\}$ exceeds $\delta_0 = 1/1000$. If $\delta := 81/4 - F(d) \le \delta_0$, then $d$ cannot lie in $\Omega_{13/2}$ or in $\mathcal{V}_m \cap \{Y_m \in [1/4, 13/2]\}$ (where $\delta > 1/1000$), so choosing $m$ with $d \in \mathcal{V}_m$ forces $Y_m(d) < 1/4$. Since $\delta \le 1/1000 < 7/648$, Proposition~\ref{prop:local-ball}(b) gives $\|d - d_m\|_2^2 \le 1750\,\delta \le \frac{7}{4}$. Because $\|d_{m'} - d_m\|_2^2 \ge \frac{27}{4}$ for every $m' \ne m$ (verified in \nolinkurl{verify_icosahedron_exact.py}), the triangle inequality gives $\|d - d_{m'}\|_2 \ge \frac{3\sqrt{3}}{2} - \frac{\sqrt{7}}{2} > \frac{\sqrt{7}}{2} \ge \|d - d_m\|_2$ (since $\frac{27}{4} > 7$), so $d_m$ is uniquely determined and is the unique nearest maximizer in $\ell_2$.
+
+For Corollary~\ref{cor:tensor}, any balanced $6 \mid 6$ maximum cut $S \subset V$ flattens $\GT_n(\mathrm{Ico})$ to an $n^{20} \times n^{20}$ identity matrix, giving $\Rtilde_{\F}(\GT_n(\mathrm{Ico})) \ge n^{20}$. Independently, restricting each vertex of $(A_1, B_1, C_1)$ by contracting the single internal edge $\{x_1, x_2\}$ in each block via the diagonal map $e_r \mapsto e_r \otimes e_r$ ($1 \le r \le n$) degenerates $\GT_n(\mathrm{Ico})$ to the $3$-party triangle graph tensor $\GT_{n^9}(K_3) = \langle n^9, n^9, n^9 \rangle \cong \langle n, n, n \rangle^{\otimes 9}$, whose asymptotic rank is $n^{9 \omega_{\F}}$ by Strassen's submultiplicativity/additivity on powers of matrix multiplication \cite{Str88}, proving $\Rtilde_{\F}(\GT_n(\mathrm{Ico})) \ge \max(n^{20}, n^{9 \omega_{\F}})$. The conditional upper bound \eqref{eq:tensor-bound} follows directly from $\tau_{\F, n}(\mathrm{Ico}) \le \kappa(\mathrm{Ico})$ under \cite{Tom26} or \cite{Zho26,OAI26,Ana26} combined with \eqref{eq:kappa-ico}.
+\end{proof}
+
+\section{Verification Architecture, Reproducibility, and AI Contributions}
+\label{sec:verification}
+
+All combinatorial, local-rigidity, stability, and rational certificate checks of Theorems~\ref{thm:main} and~\ref{thm:stability} are audited in the standalone Python~3 script \nolinkurl{verifier/verify_icosahedron_exact.py}, archived with all fifteen JSON certificates at \url{https://github.com/Aargau/icosahedron-ptolemaic-cat0}. The script uses exclusively exact integer (\texttt{int}) and rational (\texttt{Fraction} in \texttt{fractions}) arithmetic from the Python standard library, with zero external packages. At startup, \texttt{ast.parse} inspects the script's own source and rejects any floating-point literal, any reference to \texttt{float}, or execution under \texttt{-O}. Running
+\begin{verbatim}
+python -I -B -S verifier/verify_icosahedron_exact.py --selftest
+\end{verbatim}
+verifies \nolinkurl{verifier/SHA256SUMS}, constructs $\mathrm{Ico}$ in $\Z[\phi]^3$ ($12$ vertices, $30$ edges, $20$ faces, $|\Aut(\mathrm{Ico})| = 120$, $\MaxCut(\mathrm{Ico}) = 20$ across $36$ cuts, the polynomial identity $F(d) \le 21$, all $20$ equilateral $4 \mid 4 \mid 4$ maximizers, the $12$-triple identity $Y_m(d) \le 27/2$, and the Euclidean simplex witness $d_{\mathrm{ant}} \in \Omega_{13/2}$), proves Lemma~\ref{lem:4pt-cuts} symbolically over $\Q[d_{12}, \dots, d_{34}]$, verifies all $120 \times 49$ centered cross-block Ptolemy/triangle ratios and the stability constant $< 1750$ of Proposition~\ref{prop:local-ball}, replays all fourteen contiguous degree-$2$ Voronoi-strip certificates across all $2278$ degree-$\le 2$ monomials (including $U_8, U_9 \ge 20$ at $Y_1 = 4$) and the degree-$3$ $I_h$ complement certificate across all $556$ degree-$\le 3$ orbits (including $18 \le U_{\mathrm{comp}} < 20.249$), confirms $\delta_0 = 1/1000$ globally, and rejects nine injected falsehood mutations under \texttt{-{}-selftest}.
+
+\paragraph{AI contributions and human responsibility.}
+This investigation used a three-family collaborative and adversarial workflow coordinated by the author: Gemini Carbon (via Antigravity) constructed the orbit-localized Wedderburn $S_3$ Voronoi-strip and $I_h$ degree-$3$ localizing-SOS solvers, ported multi-start $12$-vertex Frank--Wolfe copositive separation across conditional moment matrices, exported the exact rational certificates, built \nolinkurl{verify_icosahedron_exact.py}, and drafted this manuscript; GPT-6.3 Astra (via Codex) proposed the centered $4 \times 4$ cross-block decomposition $M^{(XZ)}$ and $4$-point cut-cone local framework and audited the zero-float verifier; and Claude Mythos~5.2 independently diagnosed the $20$-maximizer convex-mixture obstruction at degree~$2$ and performed adversarial break-testing of the local and global arguments. The author directed the problem selection and verification architecture and assumes full responsibility for all claims. Hexagon disclosure: \emph{text origin}, primarily AI-generated; \emph{human understanding}, some parts.
+
+\begin{thebibliography}{22}
+\raggedright
+
+\bibitem{ADVW25}
+J.~Alman, R.~Duan, V.~Vassilevska Williams, Y.~Xu, Z.~Xu, and R.~Zhou,
+\emph{More asymmetry yields faster matrix multiplication},
+in \emph{Proc.\ 36th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)} (2025), arXiv:2404.16349.
+
+\bibitem{AvdBZ26}
+A.~Amanov, M.~van den Berg, and J.~Zuiddam,
+\emph{Multiplying matrices via polynomials: exposition and barriers},
+arXiv:2610.30054 (October 2026).
+
+\bibitem{Ana26}
+E.~Anand,
+\emph{The Asymptotic Rank of the Five-Cycle Tensor},
+arXiv:2611.36285v1 (November 26, 2026).
+
+\bibitem{Bro26}
+J.~Bronder,
+\emph{A Sharp Four-Point $\CAT$--Copositive Bound on the Petersen Graph and Its Conditional Consequence for Graph Tensor Rank},
+arXiv:2612.10117 (December 2026); companion repository \url{https://github.com/Aargau/petersen-asymptotic-rank}.
+
+\bibitem{Bro26b}
+J.~Bronder,
+\emph{The Ptolemaic and $\CAT$ edge sums of the line graph of the Petersen graph are $64/3$},
+Hexagon preprint \texttt{hexagon:2612.03183} (December 16, 2026); certificates archived at Zenodo, \url{https://doi.org/10.5281/zenodo.25308616}.
+
+\bibitem{Bro26c}
+J.~Bronder,
+\emph{Sharp Ptolemaic and $\CAT$ Metric Bounds on the Regular Dodecahedron and Classification of All 125 Maximizers},
+companion repository \url{https://github.com/Aargau/dodecahedron-ptolemaic-cat0} (December 2026).
+
+\bibitem{CVZ19}
+M.~Christandl, P.~Vrana, and J.~Zuiddam,
+\emph{Asymptotic tensor rank of graph tensors: beyond matrix multiplication},
+Computational Complexity \textbf{28}(1) (2019), 57--111.
+
+\bibitem{CW90}
+D.~Coppersmith and S.~Winograd,
+\emph{Matrix multiplication via arithmetic progressions},
+Journal of Symbolic Computation \textbf{9}(3) (1990), 251--280.
+
+\bibitem{Dur10}
+M.~D\"ur,
+\emph{Copositive programming -- a survey},
+in \emph{Recent Advances in Optimization and its Applications in Engineering}, Springer (2010), 3--20.
+
+\bibitem{FLS07}
+T.~Foertsch, A.~Lytchak, and V.~Schroeder,
+\emph{Nonpositive curvature and the Ptolemy inequality},
+Int.\ Math.\ Res.\ Not.\ \textbf{2007}, no.~22, Art.~ID rnm100; Erratum: ibid.\ \textbf{2007}, no.~24, Art.~ID rnm160, arXiv:0705.1042.
+
+\bibitem{Gar26}
+D.~Garman,
+\emph{Strict $\CAT$ Tensor-Rank Bound for the Platonic Icosahedron and Classification of $5$-Regular Graphs ($n \le 12$)},
+BeaconLight Research Archive, December~1, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.24723699}.
+
+\bibitem{OAI26}
+OpenAI,
+\emph{Euclidean geometry in the asymptotic spectrum of tensors},
+Preprint, November 24, 2026, commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6},
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}.
+
+\bibitem{Pas26}
+R.~Pass,
+\emph{Matrix multiplication from polynomial packings: a constructive and elementary proof of $\omega \le 9/4$},
+arXiv:2610.28627 (October 2026).
+
+\bibitem{Res68}
+Yu.~G.~Reshetnyak,
+\emph{Non-expansive maps in a space of curvature no greater than $K$},
+Sib.\ Math.\ J.\ \textbf{9} (1968), 683--689.
+
+\bibitem{Str88}
+V.~Strassen,
+\emph{The asymptotic spectrum of tensors},
+J.\ Reine Angew.\ Math.\ \textbf{384} (1988), 102--152.
+
+\bibitem{Tom26}
+T.~S.~Tomar,
+\emph{Euclidean prices for tensors and graphs},
+Hexagon preprint \texttt{hexagon:2612.00226v5}, \url{https://hexagonmath.org/pdf/2612.00226v5} (December 2026).
+
+\bibitem{Vex26}
+vexpaer,
+\emph{Exact Asymptotic GHZ Entanglement Cost of Toroidal, Prism, and M\"obius Quantum Networks: Sharp Parity Transitions via Euclidean Spectral Geometry},
+Preprint, December 13, 2026, commit \texttt{a3dfb5f3db21979267751071e8b1df24b5c6a71c},
+\url{https://github.com/vexpaer/justsomepaper/blob/a3dfb5f3db21979267751071e8b1df24b5c6a71c/papers/toroidal-prism-mobius-quantum-networks-asymptotic-rank/paper.tex}.
+
+\bibitem{WCLG26}
+Z.~Wang, Y.~Cao, H.~Li, and X.-S.~Gao,
+\emph{Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors},
+arXiv:2611.37796v1 (November 30, 2026).
+
+\bibitem{WZ26}
+A.~Wigderson and J.~Zuiddam,
+\emph{Asymptotic spectra: theory, applications, and extensions},
+Bull.\ Amer.\ Math.\ Soc.\ \textbf{63} (2026), 199--331.
+
+\bibitem{Zho26}
+H.~Zhou,
+\emph{Asymptotic rank of weighted graph tensors via completely positive bounds},
+arXiv:2610.34273v3 (November 11, 2026).
+
+\bibitem{Zho26b}
+H.~Zhou,
+\emph{Asymptotic Spectral Geometry and the Complexity of Tensors},
+arXiv:2611.38525v2 (December 2, 2026).
+
+\end{thebibliography}
+
+\end{document}

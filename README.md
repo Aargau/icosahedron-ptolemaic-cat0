@@ -30,11 +30,11 @@ Let $\mathrm{Ico} = (V, E)$ be the regular icosahedron ($12$ vertices, $30$ edge
 | :--- | :--- | :--- |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [0, 1/4]\}$ | Analytic $\mathrm{MET}_4 = \mathrm{CUT}_4$ identity + centered $4$-point Ptolemy | $F(d) \le 81/4 - \frac{1781}{104976} Y_1$ (or $\le \frac{13115}{648}$); equality iff $d = d_1$; $\|d - d_1\|_2^2 \le 1750\,\delta$ ($\delta < 7/648$) |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [1/4, 7/10]\}$ | $S_3$ degree-$2$ SOS + $3$--$12$-pt COP (`strip_deg2_01_0p25_0p70.json`) | $F(d) \le U_1 < 20.237702 < 20.249$ |
-| $\mathcal{V}_1 \cap \{Y_1(d) \in [7/10, 7/5]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_02_0p70_1p40.json`) | $F(d) \le U_2 < 20.183064 < 20.249$ |
-| $\mathcal{V}_1 \cap \{Y_1(d) \in [7/5, 11/5]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_03_1p40_2p20.json`) | $F(d) \le U_3 < 20.164257 < 20.249$ |
-| $\mathcal{V}_1 \cap \{Y_1(d) \in [11/5, 14/5]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_04_2p20_2p80.json`) | $F(d) \le U_4 < 20.205167 < 20.249$ |
-| $\mathcal{V}_1 \cap \{Y_1(d) \in [14/5, 3]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_05_2p80_3p00.json`) | $F(d) \le U_5 < 20.210727 < 20.249$ |
-| $\mathcal{V}_1 \cap \{Y_1(d) \in [3, 63/20]\}$ | $S_3$ degree-$2$ SOS + $[0,1]^{66}$ repair (`strip_deg2_06_3p00_3p15.json`) | $F(d) \le U_6 < 20.234527 < 20.249$ |
+| $\mathcal{V}_1 \cap \{Y_1(d) \in [7/10, 7/5]\}$ | $S_3$ degree-$2$ SOS + $3$--$12$-pt COP (`strip_deg2_02_0p70_1p40.json`) | $F(d) \le U_2 < 20.183064 < 20.249$ |
+| $\mathcal{V}_1 \cap \{Y_1(d) \in [7/5, 11/5]\}$ | $S_3$ degree-$2$ SOS + $3$--$12$-pt COP (`strip_deg2_03_1p40_2p20.json`) | $F(d) \le U_3 < 20.164257 < 20.249$ |
+| $\mathcal{V}_1 \cap \{Y_1(d) \in [11/5, 14/5]\}$ | $S_3$ degree-$2$ SOS + $3$--$12$-pt COP (`strip_deg2_04_2p20_2p80.json`) | $F(d) \le U_4 < 20.205167 < 20.249$ |
+| $\mathcal{V}_1 \cap \{Y_1(d) \in [14/5, 3]\}$ | $S_3$ degree-$2$ SOS + $3$--$12$-pt COP (`strip_deg2_05_2p80_3p00.json`) | $F(d) \le U_5 < 20.210727 < 20.249$ |
+| $\mathcal{V}_1 \cap \{Y_1(d) \in [3, 63/20]\}$ | $S_3$ degree-$2$ SOS + $3$--$12$-pt COP (`strip_deg2_06_3p00_3p15.json`) | $F(d) \le U_6 < 20.234527 < 20.249$ |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [63/20, 7/2]\}$ | $S_3$ degree-$2$ SOS + $12$-pt QP-COP (`strip_deg2_07_3p15_3p50.json`) | $F(d) \le U_7 < 20.206650 < 20.249$ |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [7/2, 4]\}$ | $S_3$ degree-$2$ SOS + $12$-pt QP-COP (`strip_deg2_08_3p50_4p00.json`) | $20 \le U_8 < 20.234414 < 20.249$ |
 | $\mathcal{V}_1 \cap \{Y_1(d) \in [4, 9/2]\}$ | $S_3$ degree-$2$ SOS + $12$-pt QP-COP (`strip_deg2_09_4p00_4p50.json`) | $20 \le U_9 < 20.220833 < 20.249$ |
